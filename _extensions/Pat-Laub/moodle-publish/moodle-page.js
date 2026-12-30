@@ -30,15 +30,20 @@ async function openForm(root, where) {
   };
 }
 
-// Null until you have signed in and can edit the course.
+// Null if you are signed out, or cannot edit the course.
 async function lookUp(root, where) {
-  if (!location.href.startsWith(root)) return null;
+  if (!location.href.startsWith(root)) return;
   const opened = await openForm(root, where);
   return opened && {
     isFile: opened.data.get("modulename") === "resource" && opened.data.has("files"),
     name: opened.data.get("name"),
     hidden: opened.data.get("visible") === "0",
   };
+}
+
+// Some pages say only that you cannot see them, with no way to sign in.
+function signIn(root) {
+  if (location.href.startsWith(root) && !location.href.startsWith(`${root}/login/`)) location.assign(`${root}/login/index.php`);
 }
 
 async function listActivities(root, course) {

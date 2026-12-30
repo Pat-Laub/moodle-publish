@@ -44,17 +44,21 @@ export async function publish({ address, folder, name, profile, headless, pause 
   }
   const here = Object.fromEntries(Object.entries(files).map(([path, { hash }]) => [path, hash]));
 
-  const chrome = await openChrome(`${root}/login/index.php`, profile, headless);
+  const chrome = await openChrome(address, profile, headless);
   const upload = await Deno.makeTempFile({ prefix: "moodle-publish-", suffix: ".zip" });
   try {
     const newItem = `add=resource&course=${course}&section=${section}&return=0`;
-    let found;
+    let found, asked = false;
     for (let tries = 0; !found; tries++) {
       if (chrome.closed) throw new Error("The Chrome window was closed.");
-      if (tries === 5) log("Sign in to Moodle in the Chrome window. Publishing starts by itself after that.");
       if (tries === 900) throw new Error("Gave up waiting. Check that you can edit this course in Moodle, then try again.");
       // The page is often between addresses while you sign in.
-      found = await chrome.call("lookUp", root, existing ? `update=${existing}` : newItem).catch(() => null);
+      found = await chrome.call("lookUp", root, existing ? `update=${existing}` : newItem).catch(() => undefined);
+      if (!found && !asked && (found === null || tries === 5)) {
+        asked = true;
+        log("Sign in to Moodle in the Chrome window, as someone who can edit the course. Publishing starts by itself after that.");
+        await chrome.call("signIn", root).catch(() => {});
+      }
       if (!found) await wait(headless ? 500 : 1000);
     }
     if (!found.isFile) throw new Error("That address is not a File item in Moodle. Use the address of the course page to make a new one.");
