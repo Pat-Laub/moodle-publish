@@ -37,6 +37,9 @@ export class FakeMoodle {
   trouble: ("reply lost" | "not saved" | "signed out" | null)[] = [];
   // Breaks the connection on every so many of the page's requests.
   dropEvery = 0;
+  // Moodle gives each file's SHA-1 as its ETag, unless something in between removes it.
+  etags = true;
+  downloads = 0;
   // A file that Moodle never manages to keep.
   loses = "";
   // Someone clicks on a link in the window while the page is asking for these.
@@ -186,7 +189,10 @@ export class FakeMoodle {
     const file = where.match(/^\/pluginfile\.php\/(\d+)\/mod_resource\/content\/\d+\/(.+)$/);
     if (file) {
       try {
-        return new Response(await Deno.readFile(path.join(this.items.get(file[1])!.files, decodeURIComponent(file[2]))));
+        const bytes = await Deno.readFile(path.join(this.items.get(file[1])!.files, decodeURIComponent(file[2])));
+        if (request.method === "GET") this.downloads++;
+        const sha1 = [...new Uint8Array(await crypto.subtle.digest("SHA-1", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        return new Response(bytes, { headers: this.etags ? { etag: `"${sha1}"` } : {} });
       } catch {
         return new Response("Not found", { status: 404 });
       }

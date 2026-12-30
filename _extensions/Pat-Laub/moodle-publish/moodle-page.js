@@ -6,10 +6,10 @@ const parse = (html) => new DOMParser().parseFromString(html, "text/html");
 const readText = (response) => response.text();
 
 // Reads from Moodle, trying again if the connection drops.
-async function get(address, read) {
+async function get(address, read, method = "GET") {
   for (let tries = 1; ; tries++) {
     try {
-      return await read(await fetch(address, { cache: "no-store" }));
+      return await read(await fetch(address, { method, cache: "no-store" }));
     } catch (error) {
       if (tries === 5) throw error;
       await new Promise((done) => setTimeout(done, tries * 500));
@@ -115,16 +115,21 @@ async function readList(root, item, name) {
   return await get(await filesAddress(root, item) + name, (response) => response.ok ? response.json() : null);
 }
 
-// The files that are missing from Moodle, or differ there.
+const sha1 = async (response) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-1", await response.arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// The files that are missing from Moodle, or differ there. Moodle gives the
+// SHA-1 of a file as its ETag, which saves downloading it.
 async function check(base, files) {
   const wrong = [];
   const queue = Object.entries(files);
-  await Promise.all(Array.from({ length: 6 }, async () => {
+  await Promise.all(Array.from({ length: 12 }, async () => {
     for (let next = queue.pop(); next; next = queue.pop()) {
       const [path, hash] = next;
       const address = base + path.split("/").map(encodeURIComponent).join("/");
-      const there = await get(address, async (response) => response.ok && new Uint8Array(await crypto.subtle.digest("SHA-256", await response.arrayBuffer())));
-      if (!there || [...there].map((b) => b.toString(16).padStart(2, "0")).join("") !== hash) wrong.push(path);
+      const same = await get(address, (response) => response.ok && response.headers.get("etag")?.includes(hash), "HEAD") ||
+        await get(address, async (response) => response.ok && await sha1(response) === hash);
+      if (!same) wrong.push(path);
     }
   }));
   return wrong;

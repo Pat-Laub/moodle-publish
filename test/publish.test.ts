@@ -78,13 +78,18 @@ Deno.test("carries on when someone clicks in the window", async () => {
   await moodle.stop();
 });
 
-Deno.test("mends a file that is not the same in Moodle", async () => {
-  const { moodle, folder, run, course } = await setUp();
-  const address = await run(course);
-  await Deno.writeTextFile([...moodle.items.values()][0].files + "/Lectures/3.html", "damaged");
-  await holds(moodle, await run(address), folder);
-  await moodle.stop();
-});
+for (const etags of [true, false]) {
+  Deno.test(`mends a file that is not the same in Moodle, ${etags ? "without downloading them all" : "even if it has to download them"}`, async () => {
+    const { moodle, folder, run, course } = await setUp(20);
+    moodle.etags = etags;
+    const address = await run(course);
+    await Deno.writeTextFile([...moodle.items.values()][0].files + "/Lectures/3.html", "damaged");
+    moodle.downloads = 0;
+    await holds(moodle, await run(address), folder);
+    assert.equal(moodle.downloads < 10, etags);
+    await moodle.stop();
+  });
+}
 
 Deno.test("names the files that Moodle will not keep", async () => {
   const { moodle, run, course } = await setUp();

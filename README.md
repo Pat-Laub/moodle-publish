@@ -55,11 +55,13 @@ address again and can make a new item.
 its own profile. Like any browser, that profile may stay signed in, so don't use this on a shared
 computer.
 
+**Do I sign in every time?** No, only once Moodle has signed you out, as it does after a while.
+
 **The connection dropped, or I closed the window. What now?** Run it again. It carries on from the
 last part that Moodle saved.
 
-**How do I know that it all arrived?** At the end it downloads every file from Moodle and compares it
-with yours. It sends any that differ again, and tells you if that did not help.
+**How do I know that it all arrived?** At the end it compares every file in Moodle with yours. It
+sends any that differ again, and tells you if that did not help.
 
 **What does it leave out?** Files whose names start with a dot, and folders whose names end in
 `.thumbs`, which hold optional pictures of slides.

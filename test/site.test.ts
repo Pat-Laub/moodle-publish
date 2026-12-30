@@ -15,7 +15,7 @@ Deno.test("lists a site's files, without hidden ones and slide thumbnails", asyn
   const files = await listFiles(folder);
   assert.deepEqual(Object.keys(files).sort(), ["Lectures/one.html", "index.html"]);
   assert.equal(files["index.html"].size, 1);
-  assert.equal(files["index.html"].hash, "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb");
+  assert.equal(files["index.html"].hash, "86f7e437faa5a7fce15d1ddcb9eaeaea377667b8");
 });
 
 Deno.test("finds the names that Moodle would change", () => {

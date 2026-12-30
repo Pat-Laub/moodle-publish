@@ -13,7 +13,7 @@ export async function listFiles(folder: string, prefix = ""): Promise<Files> {
     if (entry.isDirectory) Object.assign(files, await listFiles(folder, name + "/"));
     else {
       const bytes = await Deno.readFile(`${folder}/${name}`);
-      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-1", bytes));
       files[name] = { size: bytes.length, hash: [...digest].map((b) => b.toString(16).padStart(2, "0")).join("") };
     }
   }

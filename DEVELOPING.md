@@ -16,12 +16,15 @@ File, inside a browser where you have signed in.
 For another system, such as Brightspace, only `moodle-page.js` and the addresses in `publish.ts` should
 need replacing.
 
-What Moodle holds is recorded in `moodle-publish.json`, a list of files and their SHA-256 hashes that
+What Moodle holds is recorded in `moodle-publish.json`, a list of files and their SHA-1 hashes that
 travels with each upload. So the list and the files always change together, and a run that stopped part
 of the way can tell what arrived.
 
 Each save adds at most 250 files, as Moodle takes too long over a save with more than about a thousand
 new ones, gives up and keeps none of them.
+
+At the end, every file is compared with the SHA-1 that Moodle gives as its ETag. If there is none, the
+file is downloaded and compared instead.
 
 ## Testing
 
