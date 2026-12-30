@@ -54,7 +54,7 @@ export async function publish({ address, folder, name, profile, headless, pause 
       if (tries === 900) throw new Error("Gave up waiting. Check that you can edit this course in Moodle, then try again.");
       // The page is often between addresses while you sign in.
       found = await chrome.call("lookUp", root, existing ? `update=${existing}` : newItem).catch(() => undefined);
-      if (!found && !asked && (found === null || tries === 5)) {
+      if (!found && !asked && (found === null || tries === 15)) {
         asked = true;
         log("Sign in to Moodle in the Chrome window, as someone who can edit the course. Publishing starts by itself after that.");
         await chrome.call("signIn", root).catch(() => {});
