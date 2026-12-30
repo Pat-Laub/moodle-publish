@@ -29,6 +29,8 @@ export class FakeMoodle {
   saves: { files: number; changed: string[] }[] = [];
   // The session cookie that Moodle asks for, if it asks at all.
   session = "";
+  // Moodle's sign-in page asks whether to sign out, if you are already signed in.
+  askedToSignOut = false;
   // Moodle gives up when one save adds too many files.
   mostFilesPerSave = 300;
   // What the next saves do: lose the reply after saving, or fail before it.
@@ -152,6 +154,7 @@ export class FakeMoodle {
       return new Response(null, { status: 303, headers: { location: this.root + "/my/", "set-cookie": `MoodleSession=${this.session}; path=/` } });
     }
     if (!signedIn) return this.#page("Sorry, this activity is currently hidden");
+    if (where === "/login/index.php") this.askedToSignOut = true;
     if (where === "/my/" || where === "/login/index.php") return this.#page("Welcome");
     const form = request.method === "POST" ? await request.formData() : new FormData();
     if (request.method === "POST" && form.get("sesskey") !== "key") return Response.json({ error: "Invalid sesskey" });

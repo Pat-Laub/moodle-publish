@@ -124,6 +124,7 @@ Deno.test("waits for you to sign in, and does not ask again while that lasts", a
   moodle.session = "second";
   await holds(moodle, await run(address), folder);
   assert.equal(asked(), 2);
+  assert.equal(moodle.askedToSignOut, false);
   await moodle.stop();
 });
 
