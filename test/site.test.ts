@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { batches, changes, listFiles, renamedByMoodle, zip } from "../_extensions/Pat-Laub/moodle-publish/site.ts";
 
+const temporary = await Deno.makeTempDir({ prefix: "site-" });
+Deno.test.afterAll(() => Deno.remove(temporary, { recursive: true }));
+
 const site = async (files: Record<string, string>) => {
-  const folder = await Deno.makeTempDir({ prefix: "site-" });
+  const folder = await Deno.makeTempDir({ dir: temporary });
   for (const [name, text] of Object.entries(files)) {
     await Deno.mkdir(`${folder}/${name}`.replace(/\/[^/]*$/, ""), { recursive: true });
     await Deno.writeTextFile(`${folder}/${name}`, text);

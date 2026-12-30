@@ -4,13 +4,12 @@ import { FakeMoodle, listing } from "./fake-moodle.ts";
 
 const setUp = async (count = 5) => {
   const moodle = new FakeMoodle();
-  const folder = await Deno.makeTempDir({ prefix: "site-" });
-  await Deno.mkdir(folder + "/Lectures");
+  const folder = moodle.folder + "/site";
+  await Deno.mkdir(folder + "/Lectures", { recursive: true });
   await Deno.writeTextFile(folder + "/index.html", "home");
   for (let i = 1; i < count; i++) await Deno.writeTextFile(`${folder}/Lectures/${i}.html`, "page " + i);
-  const profile = await Deno.makeTempDir({ prefix: "chrome-" });
   const messages: string[] = [];
-  const run = (address: string) => publish({ address, folder, name: "Course Website", profile, headless: true, pause: 10, log: (m) => messages.push(m) });
+  const run = (address: string) => publish({ address, folder, name: "Course Website", profile: moodle.folder + "/chrome", headless: true, pause: 10, log: (m) => messages.push(m) });
   const course = moodle.root + "/course/view.php?id=7";
   return { moodle, folder, run, course, messages };
 };

@@ -15,5 +15,6 @@ Deno.test("renders the project and finds its output folder", async () => {
     await assert.rejects(Deno.stat("docs"));
   } finally {
     Deno.chdir(start);
+    await Deno.remove(project, { recursive: true });
   }
 });

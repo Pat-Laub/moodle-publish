@@ -47,14 +47,14 @@ export class FakeMoodle {
   #requests = 0;
   #drafts = new Map<string, { folder: string; main?: string }>();
   #next = 100;
-  #folder = Deno.makeTempDirSync({ prefix: "fake-moodle-" });
+  folder = Deno.makeTempDirSync({ prefix: "fake-moodle-" });
   #server = Deno.serve({ port: 0, hostname: "127.0.0.1", onListen: () => {} }, (r) =>
     this.#answer(r).catch((e) => new Response(String(e?.stack ?? e), { status: 500 })));
   root = `http://127.0.0.1:${(this.#server.addr as Deno.NetAddr).port}/moodle`;
 
   add(item: Partial<Item>) {
     const id = String(this.#next++);
-    const files = path.join(this.#folder, "item-" + id);
+    const files = path.join(this.folder, "item-" + id);
     Deno.mkdirSync(files);
     this.items.set(id, { type: "resource", section: "0", name: "", visible: "1", display: "5", files, revision: 1, ...item });
     return id;
@@ -62,7 +62,7 @@ export class FakeMoodle {
 
   async stop() {
     await this.#server.shutdown();
-    await Deno.remove(this.#folder, { recursive: true });
+    await Deno.remove(this.folder, { recursive: true });
   }
 
   #page(body: string) {
@@ -88,7 +88,7 @@ export class FakeMoodle {
     const item = id ? this.items.get(id) : { type: "resource", name: "", visible: "1", display: "0", files: "", main: undefined };
     if (!item) return new Response("No such item", { status: 404 });
     const draft = String(this.#next++);
-    const folder = path.join(this.#folder, "draft-" + draft);
+    const folder = path.join(this.folder, "draft-" + draft);
     await Deno.mkdir(folder);
     if (item.files) await copy(item.files, folder);
     this.#drafts.set(draft, { folder, main: item.main });
