@@ -21,7 +21,7 @@ type Options = {
 };
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const count = (n: number, thing = "file") => `${n} ${thing}${n === 1 ? "" : "s"}`;
+const count = (n: number) => `${n} file${n === 1 ? "" : "s"}`;
 
 function readAddress(address: string) {
   const [, root, page, query] = address.trim().match(/^(https?:\/\/.+?)\/(course\/view|mod\/resource\/view)\.php\?([^#]*)/) ?? [];
