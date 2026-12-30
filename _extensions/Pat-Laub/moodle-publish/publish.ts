@@ -63,8 +63,20 @@ export async function publish({ address, folder, name, profile, headless, pause 
     }
     if (!found.isFile) throw new Error("That address is not a File item in Moodle. Use the address of the course page to make a new one.");
 
+    // Clicking in the window interrupts the page, so ask again.
+    const read = async (name: string, ...args: unknown[]) => {
+      for (let tries = 1; ; tries++) {
+        try {
+          return await chrome.call(name, ...args);
+        } catch (error) {
+          if (chrome.closed || tries === 5) throw error;
+          await wait(1000);
+        }
+      }
+    };
+
     let item = existing;
-    const there: Record<string, string> = (item && await chrome.call("readList", root, item, listName)) || {};
+    const there: Record<string, string> = (item && await read("readList", root, item, listName)) || {};
     log(item ? `Updating "${found.name}"${found.hidden ? ", which is hidden from students" : ""}.` : `Making a hidden item called "${name}".`);
 
     const send = async (paths: string[], remove: string[], last: boolean) => {
@@ -74,12 +86,12 @@ export async function publish({ address, folder, name, profile, headless, pause 
       await Deno.writeFile(upload, await zip(folder, paths, { [listName]: list }));
 
       const isNew = !item;
-      const activities = () => chrome.call("listActivities", root, course);
+      const activities = () => read("listActivities", root, course);
       const before = isNew ? (await activities()).map(({ id }: any) => id) : [];
       // A save can fail after Moodle has stored the files, so look before sending them again.
       const saved = async () => {
         item ??= (await activities()).find(({ id, text }: any) => !before.includes(id) && text.includes(name))?.id;
-        return item && JSON.stringify(await chrome.call("readList", root, item, listName)) === list;
+        return item && JSON.stringify(await read("readList", root, item, listName)) === list;
       };
       for (let tries = 1; ; tries++) {
         try {
@@ -113,10 +125,10 @@ export async function publish({ address, folder, name, profile, headless, pause 
         }
       }
       log(`Comparing ${count(paths.length)} in Moodle with your copy.`);
-      const base = await chrome.call("filesAddress", root, item);
+      const base = await read("filesAddress", root, item);
       wrong = [];
       for (let i = 0; i < paths.length; i += 200) {
-        wrong.push(...await chrome.call("check", base, Object.fromEntries(paths.slice(i, i + 200).map((path) => [path, here[path]]))));
+        wrong.push(...await read("check", base, Object.fromEntries(paths.slice(i, i + 200).map((path) => [path, here[path]]))));
       }
       if (!wrong.length) {
         log(changed.length || remove.length ? "They all match." : "They all match, so there was nothing to send.");
