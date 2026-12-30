@@ -70,6 +70,14 @@ Deno.test("carries on when the connection keeps dropping", async () => {
   await moodle.stop();
 });
 
+Deno.test("carries on when someone clicks in the window", async () => {
+  const { moodle, folder, run, course } = await setUp();
+  moodle.clicksDuring = ["action=unzip", "moodle-publish.json", "Lectures/3.html"];
+  await holds(moodle, await run(course), folder);
+  assert.equal(moodle.items.size, 1);
+  await moodle.stop();
+});
+
 Deno.test("mends a file that is not the same in Moodle", async () => {
   const { moodle, folder, run, course } = await setUp();
   const address = await run(course);

@@ -39,6 +39,8 @@ export class FakeMoodle {
   dropEvery = 0;
   // A file that Moodle never manages to keep.
   loses = "";
+  // Someone clicks on a link in the window while the page is asking for these.
+  clicksDuring: string[] = [];
   #requests = 0;
   #drafts = new Map<string, { folder: string; main?: string }>();
   #next = 100;
@@ -65,7 +67,15 @@ export class FakeMoodle {
   }
 
   #course() {
-    return this.#page([...this.items].map(([id, item]) =>
+    const clicks = `<script>const get = fetch;
+      window.fetch = (address, ...rest) => {
+        const during = ${JSON.stringify(this.clicksDuring)}.find((part) => address.includes(part) && !sessionStorage[part]);
+        if (!during) return get(address, ...rest);
+        sessionStorage[during] = "clicked";
+        location.reload();
+        return new Promise(() => {});
+      }</script>`;
+    return this.#page(clicks + [...this.items].map(([id, item]) =>
       `<li class="activity modtype_${item.type}" data-id="${id}"><span class="instancename">${item.name}<span class="accesshide"> File</span></span></li>`
     ).join(""));
   }
