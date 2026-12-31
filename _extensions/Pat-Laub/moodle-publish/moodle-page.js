@@ -123,7 +123,7 @@ const sha1 = async (response) =>
 async function check(base, files) {
   const wrong = [];
   const queue = Object.entries(files);
-  await Promise.all(Array.from({ length: 12 }, async () => {
+  await Promise.all(Array.from({ length: 6 }, async () => {
     for (let next = queue.pop(); next; next = queue.pop()) {
       const [path, hash] = next;
       const address = base + path.split("/").map(encodeURIComponent).join("/");

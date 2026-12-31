@@ -24,7 +24,8 @@ Each save adds at most 250 files, as Moodle takes too long over a save with more
 new ones, gives up and keeps none of them.
 
 At the end, every file is compared with the SHA-1 that Moodle gives as its ETag. If there is none, the
-file is downloaded and compared instead.
+file is downloaded and compared instead. One Moodle slowed to about 12 answers a second after the first
+few hundred, so asking for more at once does not help.
 
 ## Testing
 

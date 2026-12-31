@@ -51,6 +51,9 @@ address again and can make a new item.
 
 ## Common questions
 
+**How long does it take?** A small website takes under a minute. One with 1,500 files took about seven
+minutes the first time, and two minutes to check after that.
+
 **Does it see my password?** No. You sign in on your university's own page, in a Chrome window with
 its own profile. Like any browser, that profile may stay signed in, so don't use this on a shared
 computer.
@@ -75,5 +78,7 @@ item's settings in Moodle, and use the address `.../mod/resource/view.php?id=` w
 
 **Who can see the files?** Whoever can open the item. That is everything in the output folder, so
 make sure that no solutions are in there.
+
+So far it has been tried on a Mac with Chrome, and on one university's Moodle.
 
 Working on moodle-publish itself? See [DEVELOPING.md](DEVELOPING.md).

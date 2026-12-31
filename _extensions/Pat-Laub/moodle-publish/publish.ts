@@ -124,7 +124,7 @@ export async function publish({ address, folder, name, profile, headless, pause 
           log(`  Sent ${i + 1} of ${uploads.length} (${count(batch.length)}, ${Math.round((Date.now() - started) / 1000)} seconds)`);
         }
       }
-      log(`Comparing ${count(paths.length)} in Moodle with your copy.`);
+      log(`The website is in Moodle. Comparing ${count(paths.length)} there with your copy, which can take a few minutes.`);
       const base = await read("filesAddress", root, item);
       wrong = [];
       for (let i = 0; i < paths.length; i += 200) {
